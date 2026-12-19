@@ -5,6 +5,7 @@ import { preferences, identification } from '../lib/schema'
 import { specimen } from './fixture'
 import OpenAI from 'openai'
 it('fails closed when missing Clerk configuration and rejects near matches', async () => {
+  vi.stubEnv('TERRADEX_ACCESS', 'restricted')
   vi.stubEnv('CLERK_SECRET_KEY', '')
   vi.stubEnv('TERRADEX_ALLOWED_USER_IDS', 'user_10, user_200')
   try {

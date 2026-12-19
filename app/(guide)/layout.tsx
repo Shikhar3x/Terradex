@@ -8,7 +8,7 @@ export default async function Guide({ children }: { children: React.ReactNode })
   if (configured()) {
     const { userId } = await auth()
     if (!userId) redirect('/sign-in')
-    if (!allowed(userId)) return <Login deniedUserId={userId} />
+    if (!allowed(userId)) return <Login restricted />
   }
   return (
     <Shell signed={configured()} missing={missing()}>

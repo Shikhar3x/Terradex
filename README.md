@@ -40,7 +40,7 @@ For identification and saving, follow the [setup guide](docs/setup.md). Each ins
 
 The camera preview stays on your device. TerraDex sends a photo for identification only when you submit it. Voice questions use OpenAI transcription. Location sharing and Wikipedia lookups are optional. [See how data is handled](docs/setup.md#data-and-privacy).
 
-Access to a running instance is restricted to approved accounts. Publishing the source does not grant access to anyone’s collection or API budget.
+Each signed-in user has a separate collection. Hosts can invite specific accounts or [allow everyone who signs in](docs/setup.md#clerk). AI requests from all accounts use the host’s OpenAI budget.
 
 Identification can be wrong. Never rely on a scan to decide whether something is edible, toxic, medically safe, or safe to handle.
 

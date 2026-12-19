@@ -1,12 +1,13 @@
 import OpenAI from 'openai'
 import { MongoClient } from 'mongodb'
 
+const authenticated = process.env.TERRADEX_ACCESS === 'authenticated'
 const required = [
   'OPENAI_API_KEY',
   'MONGODB_URI',
   'NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY',
   'CLERK_SECRET_KEY',
-  'TERRADEX_ALLOWED_USER_IDS',
+  ...(authenticated ? [] : ['TERRADEX_ALLOWED_USER_IDS']),
 ]
 const missing = required.filter((k) => !process.env[k]?.trim())
 if (missing.length) {
@@ -39,8 +40,20 @@ await check('MongoDB connection and transaction support', async () => {
     await client.close()
   }
 })
-await check('Clerk credentials and approved accounts', async () => {
+await check('Clerk credentials and access settings', async () => {
   if (!/^pk_(live|test)_/.test(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY)) throw Error()
+  if (authenticated) {
+    const response = await fetch('https://api.clerk.com/v1/instance', {
+      headers: { Authorization: 'Bearer ' + process.env.CLERK_SECRET_KEY },
+      redirect: 'error',
+      signal: AbortSignal.timeout(15000),
+    })
+    const expected = process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY.startsWith('pk_test_')
+      ? 'development'
+      : 'production'
+    if (!response.ok || (await response.json()).environment_type !== expected) throw Error()
+    return
+  }
   const ids = process.env.TERRADEX_ALLOWED_USER_IDS.split(',')
     .map((id) => id.trim())
     .filter(Boolean)

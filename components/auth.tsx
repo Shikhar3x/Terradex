@@ -4,10 +4,10 @@ import { Button } from './ui/button'
 import { configured } from '@/lib/access'
 export function Login({
   register = false,
-  deniedUserId,
+  restricted = false,
 }: {
   register?: boolean
-  deniedUserId?: string
+  restricted?: boolean
 }) {
   return (
     <main className="login">
@@ -22,24 +22,10 @@ export function Login({
         <div className="login-form">
           {!configured() ? (
             <p>Set both Clerk keys in .env.local and restart to enable sign-in.</p>
-          ) : deniedUserId ? (
+          ) : restricted ? (
             <div className="panel stack w-full max-w-md">
-              <h2>Account approval needed</h2>
-              <p>
-                You’re signed in. Share your Clerk user ID with the owner of this private guide to
-                request access.
-              </p>
-              <label className="text-left">
-                Your Clerk user ID
-                <input className="mt-2 font-mono" value={deniedUserId} readOnly />
-              </label>
-              {process.env.NODE_ENV === 'development' && (
-                <p className="text-left text-sm">
-                  Running TerraDex locally? Add your ID to <code>TERRADEX_ALLOWED_USER_IDS</code> in{' '}
-                  <code>.env.local</code>. Separate IDs with commas. Restart the dev server and check
-                  access again.
-                </p>
-              )}
+              <h2>Private field guide</h2>
+              <p>This installation is restricted. Sign in with an account that has access.</p>
               <div className="actions wrapline justify-center">
                 <form action="/" method="get">
                   <Button type="submit">Check access again</Button>

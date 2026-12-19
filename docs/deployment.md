@@ -14,19 +14,19 @@ Use the repository root and the Next.js preset. [vercel.json](../vercel.json) se
 
 Vercel's Production environment serves the main project address. Clerk's Development and Production instances have separate users. Choose one setup before configuring Vercel.
 
-### Personal testing with one existing development account
+### Testing with Clerk development accounts
 
-For a private field guide under test, use your existing Clerk development instance and database. Set these variables in Vercel **only for the Production environment**.
+To keep existing test accounts, use your current Clerk development instance and database. Configure the following in Vercel’s Production environment.
 
 - Set `TERRADEX_PERSONAL_HOST` to the project's exact hostname, such as `my-guide.vercel.app`, without a protocol or path. Assign that domain to Production in Vercel, with `main` as the production branch.
-- Use the matching `pk_test_` and `sk_test_` Clerk keys. Set `TERRADEX_ALLOWED_USER_IDS` to exactly one approved user ID from that instance.
+- Use the matching `pk_test_` and `sk_test_` Clerk keys. Set `TERRADEX_ACCESS=authenticated` for any signed-in account. For restricted testing, set `TERRADEX_ACCESS=restricted` and supply exactly one Clerk ID in `TERRADEX_ALLOWED_USER_IDS`.
 - Keep the database and OpenAI settings from the table below. Leave the personal host unset for Preview and local development.
 
-The sign-in page is public. Private pages and APIs still require the approved account. Clerk checks the session origin against the configured HTTPS address. [Clerk development instances](https://clerk.com/docs/guides/development/managing-environments) have reduced security and are unsuitable for production workloads. Avoid sensitive data. For a public service, remove `TERRADEX_PERSONAL_HOST` and use the live setup below.
+The sign-in page is public. Private pages and APIs require a Clerk session. Clerk checks the session origin against the configured HTTPS address. [Clerk development instances](https://clerk.com/docs/guides/development/managing-environments) have reduced security and are unsuitable for production workloads. Avoid sensitive data. For a public service, remove `TERRADEX_PERSONAL_HOST` and use the live setup below.
 
 ### Live service
 
-- **Clerk** requires a domain you own for its [production instance](https://clerk.com/docs/guides/development/deployment/production). Configure email and Google authentication, complete Clerk’s DNS steps, and use the exact OAuth callback URL shown by Clerk. Create the first approved user in the production dashboard and copy its user ID.
+- **Clerk** requires a domain you own for its [production instance](https://clerk.com/docs/guides/development/deployment/production). Configure email and Google authentication, complete Clerk’s DNS steps, and use the exact OAuth callback URL shown by Clerk. Choose your registration policy in Clerk and [configure TerraDex access](setup.md#clerk).
 - **MongoDB Atlas** needs a transaction-capable cluster. Use a scoped database user and configure network access for the deployed functions. The address used by a development machine does not cover deployment traffic. Prefer [static egress](https://vercel.com/docs/networking/static-ips) where available or another restricted setup. Choose a function region near the database.
 - **OpenAI** needs project billing and access to the configured vision and transcription models. Set a spending alert before granting anyone else access.
 
@@ -41,7 +41,8 @@ Use the [environment template](../.env.example) and the [variable reference](set
 | --- | --- |
 | `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` | Production key beginning with `pk_live_` |
 | `CLERK_SECRET_KEY` | Matching secret beginning with `sk_live_` |
-| `TERRADEX_ALLOWED_USER_IDS` | Comma-separated production user IDs |
+| `TERRADEX_ACCESS` | `authenticated` for everyone signed in, or `restricted` for selected users |
+| `TERRADEX_ALLOWED_USER_IDS` | Comma-separated production user IDs for restricted access only |
 | `MONGODB_URI` | Atlas connection string with credentials |
 | `MONGODB_DB_NAME` | Target database, default `terradex` |
 | `OPENAI_API_KEY` | Server-side project key |
@@ -57,7 +58,7 @@ When `VERCEL_ENV=production`, the prebuild script checks required values, requir
 Select **Deploy**. Under **Settings → Domains**, connect the domain configured in Clerk. Finish DNS verification and wait for HTTPS. Changes to environment variables require a redeploy. By default, pushes to the production branch trigger new deployments.
 
 1. In a signed-out browser, open `/collection` and confirm the sign-in redirect. A request to `/api/stats` should return HTTP 401.
-2. Sign in with an approved account. Confirm that `/api/health` returns `ok: true`. Verify that an unapproved account cannot open the collection.
+2. Sign in and confirm that `/api/health` returns `ok: true`. In authenticated mode, test a second account and verify that it has its own collection. In restricted mode, confirm an unlisted account is denied.
 3. Submit a non-sensitive test photo. Verify narration, a follow-up question, and a note after reloading. Remove only the test entry.
 4. On a phone, test camera switching, microphone access, optional location and PWA installation. Deny a permission and confirm that upload or text input remains available.
 

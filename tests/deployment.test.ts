@@ -38,7 +38,7 @@ it('catches development Clerk keys and browser-exposed private settings without 
   expect(invalid.stderr).not.toContain('sk_test_example')
 })
 
-it('requires a single approved user and an explicit Vercel host for development keys', () => {
+it('checks the access mode and requires an explicit Vercel host for development keys', () => {
   const env = {
     VERCEL_ENV: 'production',
     NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: 'pk_test_example',
@@ -50,6 +50,12 @@ it('requires a single approved user and an explicit Vercel host for development 
   expect(check(env).status).toBe(1)
   const personal = { ...env, TERRADEX_PERSONAL_HOST: 'my-guide.vercel.app' }
   expect(check(personal).status).toBe(0)
+  const shared = { ...personal, TERRADEX_ACCESS: 'authenticated', TERRADEX_ALLOWED_USER_IDS: '' }
+  expect(check(shared).status).toBe(0)
+  expect(check({ ...shared, TERRADEX_ALLOWED_USER_IDS: 'user_previous' }).status).toBe(0)
+  expect(check({ ...shared, TERRADEX_ACCESS: 'invalid' }).status).toBe(1)
+  expect(check({ ...shared, TERRADEX_PERSONAL_HOST: '' }).status).toBe(1)
+  expect(check({ ...shared, CLERK_SECRET_KEY: '' }).status).toBe(1)
   for (const host of ['*.vercel.app', 'my-guide.vercel.app.invalid', 'a.vercel.app/path'])
     expect(check({ ...env, TERRADEX_PERSONAL_HOST: host }).status).toBe(1)
   for (const id of ['', 'invalid', 'user_one,user_two'])

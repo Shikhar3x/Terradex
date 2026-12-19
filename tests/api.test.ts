@@ -20,6 +20,7 @@ beforeAll(async () => {
   mongo = await MongoMemoryReplSet.create({ replSet: { count: 1 } })
   vi.stubEnv('MONGODB_URI', mongo.getUri())
   vi.stubEnv('MONGODB_DB_NAME', 'terradex_tests')
+  vi.stubEnv('TERRADEX_ACCESS', 'restricted')
   vi.stubEnv('TERRADEX_ALLOWED_USER_IDS', 'alice,bob')
   vi.stubEnv('NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY', 'test')
   vi.stubEnv('CLERK_SECRET_KEY', 'test')
@@ -39,7 +40,28 @@ function req(path: string, method = 'GET', body?: object) {
     body: body ? JSON.stringify(body) : undefined,
   })
 }
-it('requires explicit approval even after sign-in and respects changes on the next request', async () => {
+it('lets new Clerk accounts use their own collection without approval in authenticated mode', async () => {
+  vi.stubEnv('TERRADEX_ACCESS', 'authenticated')
+  try {
+    login(null)
+    expect((await api.stats(req('stats'))).status).toBe(401)
+    login('new-google-user')
+    expect((await api.settings(req('settings'))).status).toBe(200)
+    const { id } = await db.save('new-google-user', specimen, Buffer.from('photo'), 'English', [])
+    try {
+      expect((await api.details(req('discoveries/' + id))).status).toBe(200)
+      login('new-email-user')
+      expect((await (await api.stats(req('stats'))).json()).total).toBe(0)
+      expect((await api.details(req('discoveries/' + id))).status).toBe(404)
+      expect((await api.discard(req('discoveries/' + id, 'DELETE'))).status).toBe(404)
+    } finally {
+      await db.remove('new-google-user', id)
+    }
+  } finally {
+    vi.stubEnv('TERRADEX_ACCESS', 'restricted')
+  }
+})
+it('requires explicit approval in restricted mode and respects changes on the next request', async () => {
   login('alice')
   const original = process.env.TERRADEX_ALLOWED_USER_IDS
   try {

@@ -2,24 +2,28 @@
 const env = process.env
 if (env.VERCEL_ENV === 'production' || process.argv.includes('--production')) {
   const problems = []
+  const authenticated = env.TERRADEX_ACCESS === 'authenticated'
+  if (env.TERRADEX_ACCESS && !authenticated && env.TERRADEX_ACCESS !== 'restricted')
+    problems.push('TERRADEX_ACCESS must be restricted or authenticated.')
   for (const key of [
     'OPENAI_API_KEY',
     'MONGODB_URI',
     'NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY',
     'CLERK_SECRET_KEY',
-    'TERRADEX_ALLOWED_USER_IDS',
+    ...(authenticated ? [] : ['TERRADEX_ALLOWED_USER_IDS']),
   ]) {
     if (!env[key]?.trim()) problems.push(key + ' is missing.')
   }
   const host = env.TERRADEX_PERSONAL_HOST
   const ids = (env.TERRADEX_ALLOWED_USER_IDS || '').split(',').map((id) => id.trim())
-  if (!ids.every((id) => /^user_\w+$/.test(id)))
+  if (!authenticated && !ids.every((id) => /^user_\w+$/.test(id)))
     problems.push('Use valid Clerk user IDs in TERRADEX_ALLOWED_USER_IDS.')
   if (host) {
-    // An explicit, single-account opt-in for personal testing on a Vercel domain.
+    // Development keys require an exact host and an explicit account policy.
     if (!/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.vercel\.app$/.test(host))
       problems.push('TERRADEX_PERSONAL_HOST must be one exact project hostname ending in .vercel.app.')
-    if (ids.length !== 1) problems.push('Personal testing requires exactly one approved Clerk user.')
+    if (!authenticated && ids.length !== 1)
+      problems.push('Restricted development deployments require one approved Clerk user.')
     if (
       !env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY?.startsWith('pk_test_') ||
       !env.CLERK_SECRET_KEY?.startsWith('sk_test_')
@@ -47,6 +51,6 @@ if (env.VERCEL_ENV === 'production' || process.argv.includes('--production')) {
     for (const problem of problems) console.error('- ' + problem)
     process.exitCode = 1
   } else if (host) {
-    console.log('Personal testing with Clerk development keys and one approved account.')
+    console.log('Clerk development keys configured for the specified Vercel hostname.')
   } else console.log('Production environment format checked. Verify account access after deployment.')
 }
