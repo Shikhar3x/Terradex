@@ -34,7 +34,7 @@ function Results({ query }: { query: string }) {
   }
   if (!signed && error) return <Empty />
   if (error) return <Failure error={error} retry={reload} />
-  if (!data) return <Loading />
+  if (!data) return <Loading variant="cards" label="Loading your collection" />
   if (!data.items.length) return <Empty filtered={!!query} />
   return (
     <div className="stack">

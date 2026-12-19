@@ -193,7 +193,7 @@ export default function Profile() {
           ) : ready ? (
             <SettingsForm initial={settings} />
           ) : (
-            <Loading />
+            <Loading variant="compact" label="Loading preferences" />
           )}
           {error ? (
             <Failure error={error} retry={reload} />

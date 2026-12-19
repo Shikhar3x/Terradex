@@ -2,19 +2,13 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
-import { BookOpen, Heart, ArrowRight, LoaderCircle } from 'lucide-react'
+import { BookOpen, Heart, ArrowRight } from 'lucide-react'
 import { Button } from './ui/button'
 import type { Entry } from '@/lib/schema'
 import { categoryLabels, typeLabels, fieldStyle } from '@/lib/labels'
 import { api, message } from '@/lib/client'
 import { useGuide } from './shell'
-export function Loading() {
-  return (
-    <div className="loading" aria-label="Loading" role="status">
-      <LoaderCircle className="animate-spin" />
-    </div>
-  )
-}
+export { Loading } from './loading'
 export function Failure({ error, retry }: { error: string; retry?: () => void }) {
   return (
     <div className="failure" role="alert">

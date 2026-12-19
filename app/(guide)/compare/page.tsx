@@ -42,7 +42,7 @@ function Pick({
           ) : selected.error ? (
             <Failure error={selected.error} />
           ) : (
-            <Loading />
+            <Loading variant="rows" label={`Loading ${side.toLowerCase()} discovery`} />
           )}
           <Button variant="outline" onClick={() => choose('')}>
             Change
@@ -63,7 +63,7 @@ function Pick({
           {error ? (
             <Failure error={error} retry={reload} />
           ) : !data ? (
-            <Loading />
+            <Loading variant="rows" label={`Loading ${side.toLowerCase()} choices`} />
           ) : (
             <>
               {!data.items.length && <p>No discoveries found</p>}
@@ -148,6 +148,7 @@ export default function Compare() {
             />
           </fieldset>
           {error && <Failure error={error} />}
+          {busy && <Loading variant="compact" label="Comparing discoveries" />}
           {result ? (
             <>
               <h2>Key differences</h2>

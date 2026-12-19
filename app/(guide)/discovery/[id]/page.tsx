@@ -32,7 +32,7 @@ export default function Page() {
   ) : data ? (
     <Profile key={id} {...data} />
   ) : (
-    <Loading />
+    <Loading label="Loading your discovery" />
   )
 }
 function Profile({ discovery: d, messages }: Detail) {

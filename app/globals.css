@@ -667,21 +667,6 @@ aside {
   justify-content: center;
   gap: 12px;
 }
-.loading {
-  min-height: 160px;
-  background: linear-gradient(105deg, var(--border), var(--surface), var(--border));
-  background-size: 200%;
-  animation: shimmer 2s infinite;
-  border-radius: 14px;
-  display: grid;
-  place-items: center;
-  color: var(--link);
-}
-@keyframes shimmer {
-  to {
-    background-position: 200%;
-  }
-}
 .scanner,
 .reading {
   max-width: 770px;
@@ -709,7 +694,7 @@ aside {
 .shutter,
 .corners,
 .analyzing,
-.analyzing div {
+.scan-line {
   position: absolute;
 }
 .cameraHint,
@@ -781,11 +766,11 @@ aside {
   max-width: none;
   background: #071930a6;
 }
-.analyzing div {
+.scan-line {
   width: 100%;
   height: 3px;
-  background: #b9e2ff;
-  box-shadow: 0 0 24px 6px #2782ff;
+  background: #9effcd;
+  box-shadow: 0 0 16px #48ebbe;
 }
 .preview {
   position: relative;
@@ -1120,10 +1105,6 @@ aside,
   border-color: var(--gold);
   border-width: 5px 0 0 5px;
 }
-.analyzing div {
-  background: #9effcd;
-  box-shadow: 0 0 16px #48ebbe;
-}
 .reading section {
   padding: 26px;
   margin-top: 14px;
@@ -1220,11 +1201,6 @@ aside,
   place-items: center;
   padding: 36px 22px;
   min-width: 0;
-}
-.login-form > .loading {
-  width: 100%;
-  min-height: 340px;
-  background: #fffdf5;
 }
 .account-box.account-box {
   border: 2.5px solid #191828;
@@ -1669,7 +1645,7 @@ aside,
     transition: none !important;
     scroll-behavior: auto !important;
   }
-  .analyzing div {
+  .scan-line {
     display: none;
   }
 }

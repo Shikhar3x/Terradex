@@ -3,18 +3,10 @@ import { useState, useEffect, useRef, type PointerEvent } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Image from 'next/image'
 import { motion, MotionConfig } from 'motion/react'
-import {
-  Camera,
-  SwitchCamera,
-  ImagePlus,
-  ScanLine,
-  Crop,
-  RotateCcw,
-  MapPin,
-  LoaderCircle,
-} from 'lucide-react'
+import { Camera, SwitchCamera, ImagePlus, ScanLine, Crop, RotateCcw, MapPin } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Failure } from '@/components/common'
+import { Loading } from '@/components/loading'
 import { useGuide } from '@/components/shell'
 import { narrator, prepareNarrator } from '@/lib/narrator'
 import { openOutput, closeOutput, queueNarration } from '@/lib/scan-narration'
@@ -205,6 +197,12 @@ export default function Scan() {
       wait('')
     }
   }
+  function takeSelection(field: HTMLInputElement) {
+    const file = field.files?.[0]
+    if (!file) return
+    field.value = ''
+    void prepare(file)
+  }
   async function run(focus?: string) {
     if (!blob || busy || active.current) return
     if (!navigator.onLine) {
@@ -297,13 +295,14 @@ export default function Scan() {
             </div>
           )}
           {busy && (
-            <div className="analyzing" role="status">
-              <motion.div
+            <div className="analyzing">
+              <motion.span
+                className="scan-line"
+                aria-hidden
                 animate={{ top: ['6%', '94%', '6%'] }}
                 transition={{ duration: 2.5, repeat: Infinity }}
               />
-              <LoaderCircle className="animate-spin" />
-              {busy}…
+              <Loading variant="scan" label={busy} />
             </div>
           )}
         </div>
@@ -313,12 +312,12 @@ export default function Scan() {
           type="file"
           aria-label="Photo file"
           accept="image/jpeg,image/png,image/webp"
-          ref={input}
-          onChange={(e) => {
-            const f = e.target.files?.[0]
-            if (f) void prepare(f)
-            e.target.value = ''
+          ref={(field) => {
+            input.current = field
+            // A file can already be selected when React hydrates the server-rendered input.
+            if (field) takeSelection(field)
           }}
+          onChange={(e) => takeSelection(e.currentTarget)}
         />
         {objects.length > 0 && (
           <div className="stack">

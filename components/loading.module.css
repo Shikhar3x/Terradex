@@ -1,0 +1,284 @@
+.loader {
+  --base: color-mix(in srgb, var(--muted) 12%, var(--bg));
+  --glow: color-mix(in srgb, var(--surface) 75%, transparent);
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  width: 100%;
+  min-width: 0;
+  gap: 24px;
+  padding-block: 18px;
+}
+.page {
+  min-height: 60svh;
+}
+.illustration {
+  width: 100%;
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: 8px;
+}
+.scene {
+  width: min(280px, 92%);
+  height: auto;
+  overflow: visible;
+}
+.caption {
+  font:
+    600 clamp(19px, 2vw, 23px)/1.3 var(--display-font),
+    sans-serif;
+  color: var(--ink);
+}
+.dots {
+  display: inline-flex;
+  gap: 3px;
+  margin-left: 4px;
+}
+.dots i {
+  width: 5px;
+  height: 5px;
+  background: currentColor;
+  border-radius: 50%;
+  animation: hop 1.15s ease-in-out infinite;
+}
+.dots i:nth-child(2) {
+  animation-delay: 0.13s;
+}
+.dots i:nth-child(3) {
+  animation-delay: 0.26s;
+}
+
+.placeholders {
+  width: min(265px, 80%);
+  display: grid;
+  gap: 14px;
+}
+.shape {
+  display: grid;
+  gap: 9px;
+  justify-items: center;
+}
+.shape span {
+  position: relative;
+  overflow: hidden;
+  background: var(--base);
+  border-radius: 12px;
+  width: 100%;
+  height: 10px;
+}
+.shape span::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 20%, var(--glow), transparent 80%);
+  animation: sweep 1.9s ease-in-out infinite;
+}
+.shape span:nth-child(2) {
+  width: 80%;
+}
+.shape span:last-child {
+  width: 52%;
+}
+.cards {
+  padding-top: 0;
+}
+.cards .scene,
+.compact .scene,
+.form .scene {
+  width: min(205px, 84%);
+}
+.cards .placeholders {
+  width: 100%;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+}
+.cards .shape,
+.rows .shape {
+  justify-items: start;
+}
+.cards .shape span:first-child {
+  aspect-ratio: 2.35;
+  height: auto;
+  margin-bottom: 4px;
+}
+.rows .placeholders {
+  width: 100%;
+}
+.rows .shape {
+  grid-template-columns: 25% 1fr;
+  align-items: center;
+}
+.rows .shape span:first-child {
+  grid-row: span 2;
+  height: 48px;
+}
+.form {
+  min-height: 340px;
+}
+.form .shape span {
+  height: 32px;
+  width: 100%;
+}
+.form .shape span:last-child {
+  height: 10px;
+  width: 53%;
+}
+.form .caption {
+  color: #191828;
+}
+.scan .caption {
+  color: #fff;
+  font-size: 20px;
+  text-shadow: 0 1px 4px #191828;
+}
+.scan .scene {
+  width: min(226px, 76%);
+}
+.scan {
+  position: relative;
+  padding: 0;
+}
+@media (max-width: 760px) {
+  .cards .placeholders {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .cards .shape:nth-child(n + 3) {
+    display: none;
+  }
+  .scene {
+    width: min(235px, 90%);
+  }
+}
+
+/* The two feet trade places once per stride. The head follows the butterfly. */
+.walk {
+  animation: bob 0.48s ease-in-out infinite;
+}
+.nearFoot,
+.farFoot {
+  animation: step 0.96s ease-in-out infinite;
+  transform-origin: 121px 124px;
+}
+.farFoot {
+  transform-origin: 146px 124px;
+  animation-delay: -0.48s;
+}
+.head {
+  transform-origin: 135px 87px;
+  animation: look 3.84s ease-in-out infinite;
+}
+.tail {
+  transform-origin: 111px 121px;
+  animation: wag 0.96s ease-in-out infinite;
+}
+.eyes {
+  transform-origin: 148px 55px;
+  animation: blink 3.84s infinite;
+}
+.lens {
+  transform-origin: 155px 107px;
+  animation: look 3.84s ease-in-out -0.18s infinite;
+}
+.butterfly {
+  animation: flutter 3.84s ease-in-out infinite;
+}
+.wing {
+  transform-origin: 234px 42px;
+  animation: flap 0.36s ease-in-out infinite alternate;
+}
+.glint {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: twinkle 1.92s ease-in-out infinite;
+}
+.glint + .glint {
+  animation-delay: -0.96s;
+}
+@keyframes bob {
+  50% {
+    transform: translateY(-3px);
+  }
+}
+@keyframes step {
+  0%,
+  100% {
+    transform: rotate(-19deg);
+  }
+  50% {
+    transform: rotate(20deg);
+  }
+  75% {
+    transform: translateY(-5px) rotate(4deg);
+  }
+}
+@keyframes look {
+  40% {
+    transform: rotate(-6deg);
+  }
+  75% {
+    transform: rotate(4deg);
+  }
+}
+@keyframes wag {
+  50% {
+    transform: rotate(11deg);
+  }
+}
+@keyframes blink {
+  0%,
+  43%,
+  48%,
+  100% {
+    transform: scaleY(1);
+  }
+  45% {
+    transform: scaleY(0.07);
+  }
+}
+@keyframes flutter {
+  30% {
+    transform: translate(7px, -11px);
+  }
+  65% {
+    transform: translate(13px, 7px);
+  }
+  86% {
+    transform: translate(-4px, 1px);
+  }
+}
+@keyframes flap {
+  to {
+    transform: scaleX(0.45);
+  }
+}
+@keyframes twinkle {
+  50% {
+    transform: scale(0.6) rotate(15deg);
+    opacity: 0.6;
+  }
+}
+@keyframes hop {
+  0%,
+  50%,
+  100% {
+    transform: translateY(0);
+  }
+  25% {
+    transform: translateY(-5px);
+  }
+}
+@keyframes sweep {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shape span::after {
+    display: none;
+  }
+}

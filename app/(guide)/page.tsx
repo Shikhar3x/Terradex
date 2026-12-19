@@ -103,7 +103,7 @@ export default function Explore() {
         ) : recent.error ? (
           <Failure error={recent.error} retry={recent.reload} />
         ) : !recent.data ? (
-          <Loading />
+          <Loading variant="cards" label="Loading recent discoveries" />
         ) : recent.data.items.length ? (
           <Cards items={recent.data.items} />
         ) : (

@@ -1,1 +1,1 @@
-export { Loading as default } from '@/components/common'
+export { Loading as default } from '@/components/loading'

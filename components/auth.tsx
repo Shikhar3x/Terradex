@@ -1,5 +1,6 @@
 import { SignIn, SignUp, SignOutButton } from '@clerk/nextjs'
 import { Brand } from './brand'
+import { Loading } from './loading'
 import { Button } from './ui/button'
 import { configured } from '@/lib/access'
 export function Login({
@@ -40,14 +41,14 @@ export function Login({
               routing="path"
               path="/sign-up"
               signInUrl="/sign-in"
-              fallback={<div className="loading">Opening sign-up…</div>}
+              fallback={<Loading variant="form" label="Opening sign-up" />}
             />
           ) : (
             <SignIn
               routing="path"
               path="/sign-in"
               signUpUrl="/sign-up"
-              fallback={<div className="loading">Opening sign-in…</div>}
+              fallback={<Loading variant="form" label="Opening sign-in" />}
             />
           )}
         </div>
