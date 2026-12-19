@@ -13,5 +13,13 @@ next-env.d.ts
 .codex
 .agents
 .npmrc
+.clerk
+*.pem
+*.key
+*.p12
+*.pfx
+terradex.json
+terradex (*).json
+.github
 .local-assets
 AGENTS.md

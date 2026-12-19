@@ -3,6 +3,7 @@
 <p align="center"><strong>A pocket field guide for the natural and built world.</strong></p>
 
 <p align="center">
+  <a href="https://terra-dex.vercel.app">Open TerraDex</a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="docs/setup.md">Configuration</a> ·
   <a href="docs/deployment.md">Deploy on Vercel</a> ·
@@ -13,6 +14,8 @@
 ![TerraDex Explore screen with camera and upload actions, a dinosaur examining a butterfly, and illustrated category shortcuts](docs/assets/explore.png)
 
 TerraDex turns a photo into an entry in your own searchable encyclopedia. Scan a fern to see how it reproduces, or point your camera at a circuit board to learn what its components do. Ask a follow-up question, listen to the answer, and keep your observations alongside the photo.
+
+The [hosted app](https://terra-dex.vercel.app) uses Clerk Development for testing. Sign in with Google or email to start a collection. Use non-sensitive photos and notes.
 
 ## From a photo to a field note
 
@@ -48,7 +51,7 @@ Identification can be wrong. Never rely on a scan to decide whether something is
 
 TerraDex is a single Next.js App Router project written in TypeScript. It uses Tailwind CSS, the OpenAI Responses API, Clerk, and the MongoDB Node.js driver. It can be installed as a PWA on supported browsers.
 
-See [Contributing](CONTRIBUTING.md) for the code layout and test commands. To host your own instance, [connect a GitHub fork to Vercel](docs/deployment.md).
+Run `npm run verify` to check types, lint the code, run the unit and integration tests, and build the app. See [Contributing](CONTRIBUTING.md) for browser tests and the code layout. To host your own instance, [connect a GitHub fork to Vercel](docs/deployment.md).
 
 ## License
 

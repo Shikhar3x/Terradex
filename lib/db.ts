@@ -236,6 +236,30 @@ export async function history(db: Db, userId: string, discoveryId: string, n = 1
     .findOne({ userId, discoveryId }, { projection: { messages: { $slice: -n } } })
   return (c?.messages || []) as Message[]
 }
+// Stream one owner-scoped query rather than fetching a conversation for each row.
+export function exportDiscoveries(db: Db, userId: string) {
+  return db.collection('discoveries').aggregate(
+    [
+      { $match: { userId } },
+      { $sort: { _id: -1 } },
+      {
+        $lookup: {
+          from: 'conversations',
+          let: { discovery: '$id' },
+          pipeline: [
+            { $match: { userId, $expr: { $eq: ['$discoveryId', '$$discovery'] } } },
+            { $project: { _id: 0, messages: { $slice: ['$messages', -100] } } },
+            { $limit: 1 },
+          ],
+          as: 'conversation',
+        },
+      },
+      { $set: { messages: { $ifNull: [{ $first: '$conversation.messages' }, []] } } },
+      { $project: { _id: 0, userId: 0, conversation: 0 } },
+    ],
+    { batchSize: 30 },
+  )
+}
 export async function append(db: Db, userId: string, discoveryId: string, messages: Message[]) {
   const result = await db
     .collection<{ userId: string; discoveryId: string; messages: Message[]; updatedAt: Date }>(

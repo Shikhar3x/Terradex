@@ -12,6 +12,15 @@ next-env.d.ts
 *.log
 *.zip
 .npmrc
+.clerk/
+*.pem
+*.key
+*.p12
+*.pfx
+/terradex.json
+/terradex (*).json
+.codex/
+.agents/
 .local-assets/
 /AGENTS.md
 .DS_Store

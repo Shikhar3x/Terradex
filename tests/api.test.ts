@@ -36,10 +36,34 @@ afterAll(async () => {
 function req(path: string, method = 'GET', body?: object) {
   return new Request('http://localhost/api/' + path, {
     method,
-    headers: { 'content-length': '100', 'Idempotency-Key': crypto.randomUUID() },
+    headers: {
+      'content-length': '100',
+      'content-type': 'application/json',
+      'Idempotency-Key': crypto.randomUUID(),
+    },
     body: body ? JSON.stringify(body) : undefined,
   })
 }
+it('rejects invalid request origins, formats and sizes before writing settings', async () => {
+  login('alice')
+  for (const [header, value, status] of [
+    ['origin', 'null', 403],
+    ['origin', 'https://other.invalid', 403],
+    ['sec-fetch-site', 'cross-site', 403],
+    ['content-type', 'text/plain', 415],
+    ['content-length', '-1', 411],
+    ['content-length', '24001', 413],
+  ] as const) {
+    const request = req('settings', 'PATCH', { language: 'Hindi' })
+    request.headers.set('host', 'localhost')
+    request.headers.set(header, value)
+    expect((await api.configure(request)).status).toBe(status)
+  }
+  const sameOrigin = req('settings', 'PATCH', { language: 'English' })
+  sameOrigin.headers.set('host', 'localhost')
+  sameOrigin.headers.set('origin', 'http://localhost')
+  expect((await api.configure(sameOrigin)).status).toBe(200)
+})
 it('lets new Clerk accounts use their own collection without approval in authenticated mode', async () => {
   vi.stubEnv('TERRADEX_ACCESS', 'authenticated')
   try {
@@ -95,6 +119,12 @@ it('isolates settings, records, images, notes and messages and cascades deletion
   await db.append(database, 'alice', id, [
     { role: 'user', text: 'private message', language: 'English' },
   ])
+  // Even a colliding discovery ID in another account must never join into this export.
+  await database.collection('conversations').insertOne({
+    userId: 'bob',
+    discoveryId: id,
+    messages: [{ role: 'user', text: 'other account', language: 'English' }],
+  })
   await db.settings(database, 'alice', { language: 'Hindi' })
   expect(await db.settings(database, 'bob')).toEqual(defaults)
   expect((await db.settings(database, 'alice')).language).toEqual('Hindi')
@@ -109,7 +139,7 @@ it('isolates settings, records, images, notes and messages and cascades deletion
     api.chat(req('chat', 'POST', { id, question: 'Hi' })),
   ])
     expect((await r).status).toBe(404)
-  expect(await db.history(database, 'bob', id)).toEqual([])
+  expect(await db.history(database, 'bob', id)).toHaveLength(1)
   expect((await db.stats(database, 'bob')).total).toBe(0)
   expect(await (await api.download(req('export'))).text()).not.toContain('private')
   login('alice')
@@ -121,14 +151,20 @@ it('isolates settings, records, images, notes and messages and cascades deletion
       .items,
   ).toHaveLength(1)
   expect((await db.list(database, 'alice', { q: '.*' })).items).toHaveLength(0)
-  expect(await (await api.download(req('export'))).text()).toContain('private message')
+  const archive = await (await api.download(req('export'))).json()
+  const row = archive.discoveries.find((item: { id: string }) => item.id === id)
+  expect(row.messages).toEqual([{ role: 'user', text: 'private message', language: 'English' }])
+  for (const key of ['userId', '_id', 'conversation', 'compressedImageData'])
+    expect(row).not.toHaveProperty(key)
   await db.save('alice', specimen, photo, 'English', [])
   const first = await db.list(database, 'alice', { limit: 1 })
   expect(first.next).toBeTruthy()
   expect((await db.list(database, 'alice', { limit: 1, cursor: first.next })).items[0].id).toBe(id)
   expect((await api.discard(req(path, 'DELETE'))).status).toBe(200)
   expect((await api.image(req(image))).status).toBe(404)
-  expect(await database.collection('conversations').countDocuments({ discoveryId: id })).toBe(0)
+  expect(await db.history(database, 'alice', id)).toEqual([])
+  expect(await db.history(database, 'bob', id)).toHaveLength(1)
+  await database.collection('conversations').deleteOne({ userId: 'bob', discoveryId: id })
 })
 it('reads notes back after saving, editing, favoriting and clearing with ownership checks', async () => {
   login('alice')
@@ -229,7 +265,7 @@ it('runs selection, photo analysis, conversation, comparison and export through 
   const send = async (focus?: string) => {
     const form = new FormData()
     form.set('image', new File([new Uint8Array(bytes)], 'scene.jpg', { type: 'image/jpeg' }))
-    form.set('location', JSON.stringify({ latitude: 40.5, longitude: 35 }))
+    form.set('location', JSON.stringify({ latitude: 40.500123, longitude: -35.234678 }))
     if (focus) form.set('focus', focus)
     const request = new Request('http://localhost/api/analyze', {
       method: 'POST',
@@ -264,7 +300,10 @@ it('runs selection, photo analysis, conversation, comparison and export through 
     expect((await (await send()).json()).objects).toEqual(['Fern', 'Rock'])
     expect((await db.stats(database, 'alice')).total).toBe(previous.total)
     const { id } = await (await send('Fern')).json()
-    expect((await db.get(database, 'alice', id)).optionalLocation?.latitude).toEqual(40.5)
+    expect((await db.get(database, 'alice', id)).optionalLocation).toEqual({
+      latitude: 40.5,
+      longitude: -35.235,
+    })
     const answer = await api.chat(req('chat', 'POST', { id, question: 'How does it reproduce?' }))
     expect((await answer.json())[1].text).toBe('By spores.')
     const other = await db.save('alice', { ...specimen, name: 'Second plant' }, bytes, 'English', [])

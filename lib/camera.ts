@@ -1,4 +1,4 @@
-import { imageLimit } from './schema'
+import { approximateCoordinate, imageLimit } from './schema'
 export type Area = { x: number; y: number; w: number; h: number }
 export async function compress(
   source: Blob | HTMLVideoElement,
@@ -48,7 +48,10 @@ export function locate() {
     if (!navigator.geolocation) return reject(Error('Location unavailable.'))
     navigator.geolocation.getCurrentPosition(
       ({ coords }) =>
-        resolve({ latitude: +coords.latitude.toFixed(3), longitude: +coords.longitude.toFixed(3) }),
+        resolve({
+          latitude: approximateCoordinate(coords.latitude),
+          longitude: approximateCoordinate(coords.longitude),
+        }),
       () => reject(Error('Could not get location. Retry or continue with location off.')),
       { timeout: 8000 },
     )

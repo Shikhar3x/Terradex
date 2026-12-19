@@ -143,9 +143,10 @@ export type Discovery = Entry & {
 export type Stats = { total: number; favorites: number; categories: number; usage: typeof limits }
 export type Listing = { items: Entry[]; next: string | null }
 export const idSchema = z.uuid()
+export const approximateCoordinate = (value: number) => Number(value.toFixed(3))
 export const locationSchema = z.strictObject({
-  latitude: z.number().min(-90).max(90),
-  longitude: z.number().min(-180).max(180),
+  latitude: z.number().min(-90).max(90).transform(approximateCoordinate),
+  longitude: z.number().min(-180).max(180).transform(approximateCoordinate),
 })
 export const imageLimit = 1800000
 export const audioLimit = 3000000

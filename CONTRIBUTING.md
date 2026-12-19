@@ -23,12 +23,11 @@ Start with the [local preview](docs/setup.md#local-preview). Most interface work
 Use Node.js 24. After `npm ci`, run the following from the project root.
 
 ```sh
-npm run typecheck
-npm run lint
-npm test
-npm run build
+npm run verify
 npm run test:e2e
 ```
+
+`npm run verify` runs `npm run typecheck`, `npm run lint`, `npm test` and `npm run build`. The [GitHub workflow](.github/workflows/checks.yml) runs the same command on pushes and pull requests to `main` without service credentials.
 
 Vitest starts a temporary MongoDB replica set and may download a MongoDB binary on first use. The browser suite starts a server on port 3121 with private service configuration disabled. It uses Chrome, simulated media devices and test fixtures. If Chrome is unavailable, install Chromium with `npx playwright install chromium` and set `PW_CHANNEL=chromium`.
 
@@ -39,7 +38,9 @@ npx playwright install webkit firefox
 npm run test:compat
 ```
 
-Both browser suites use the same port. Run them sequentially. For a real local voice synthesis check, set `TERRADEX_TEST_PIPER=1` and run `npm run test:e2e -- tests/narration.spec.ts --project=desktop`. This downloads an English speech model.
+Both browser suites use the same port. Run them sequentially. If you installed browsers in a custom cache, set `PLAYWRIGHT_BROWSERS_PATH` to that same directory before running the tests.
+
+For a real local voice synthesis check, set `TERRADEX_TEST_PIPER=1` and run `npm run test:e2e -- tests/narration.spec.ts --project=desktop`. This downloads an English speech model.
 
 ## Reporting issues
 

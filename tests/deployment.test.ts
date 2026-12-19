@@ -16,6 +16,17 @@ it('keeps local builds available and blocks incomplete Vercel production configu
   expect(absent.stderr).toContain('TERRADEX_ALLOWED_USER_IDS')
 })
 
+it('also blocks private values under renamed public variables on previews', () => {
+  const result = check({
+    VERCEL_ENV: 'preview',
+    CLERK_SECRET_KEY: 'test-private-value',
+    NEXT_PUBLIC_OTHER: 'test-private-value',
+  })
+  expect(result.status).toBe(1)
+  expect(result.stderr).toContain('NEXT_PUBLIC_OTHER')
+  expect(result.stderr).not.toContain('test-private-value')
+})
+
 it('catches development Clerk keys and browser-exposed private settings without printing values', () => {
   const env = {
     VERCEL_ENV: 'production',

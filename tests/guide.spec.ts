@@ -20,6 +20,21 @@ test('home, category navigation and missing credentials', async ({ page, request
   await expect(page.getByText('OPENAI_API_KEY')).toBeVisible()
   await checkWidth(page)
 })
+test('location and reference consent do not carry over to another photo', async ({ page, context }) => {
+  await context.grantPermissions(['geolocation'])
+  await context.setGeolocation({ latitude: 40.123456, longitude: 20.654321 })
+  await page.goto('/scan?upload=1')
+  const file = page.getByLabel('Photo file')
+  const wiki = page.getByRole('checkbox', { name: /Wikipedia/ })
+  const addLocation = page.getByRole('button', { name: 'Add approximate location' })
+  await file.setInputFiles('public/icon-512.png')
+  await wiki.check()
+  await addLocation.click()
+  await expect(page.getByRole('button', { name: 'Remove location' })).toBeVisible()
+  await file.setInputFiles('public/icon-192.png')
+  await expect(addLocation).toBeEnabled()
+  await expect(wiki).not.toBeChecked()
+})
 test('live capture, switch, retake and upload, rate limits and network loss', async ({ page }) => {
   await page.route('**/voice/piper.js', (route) =>
     route.fulfill({ contentType: 'application/javascript', body: 'self.onmessage = () => {}' }),

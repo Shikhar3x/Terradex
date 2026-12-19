@@ -4,3 +4,8 @@ test-results
 playwright-report
 package-lock.json
 next-env.d.ts
+public/voice
+coverage
+.local-assets
+.vercel
+.clerk

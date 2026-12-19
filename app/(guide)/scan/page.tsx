@@ -188,6 +188,8 @@ export default function Scan() {
     choose([])
     toggle(false)
     select(undefined)
+    mark(undefined)
+    lookup(false)
   }
   async function prepare(input: Blob | HTMLVideoElement) {
     reset()
@@ -250,7 +252,6 @@ export default function Scan() {
     set(undefined)
     show('')
     open(true)
-    mark(undefined)
   }
   async function position() {
     if (geo) {

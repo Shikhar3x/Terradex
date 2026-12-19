@@ -51,15 +51,28 @@ export function endpoint(handler: Handler) {
         url = new URL(req.url)
       if (req.method !== 'GET') {
         const origin = req.headers.get('origin')
+        const source = origin && URL.canParse(origin) ? new URL(origin) : null
+        // Behind a proxy the internal request URL can differ from the browser-facing host.
         if (
-          (origin && new URL(origin).host !== req.headers.get('host')) ||
+          (origin !== null &&
+            (!source ||
+              source.origin !== origin ||
+              source.host !== req.headers.get('host') ||
+              !['https:', 'http:'].includes(source.protocol))) ||
           req.headers.get('sec-fetch-site') === 'cross-site'
         )
           throw new Problem(403, 'Use TerraDex directly.')
         const size = Number(req.headers.get('content-length'))
-        if (!size && req.method !== 'DELETE') throw new Problem(411, 'Request length required.')
-        if (size > (['/api/analyze', '/api/transcribe'].includes(url.pathname) ? 3200000 : 24000))
-          throw new Problem(413, 'Request too large.')
+        if (!Number.isSafeInteger(size) || size < 0 || (size === 0 && req.method !== 'DELETE'))
+          throw new Problem(411, 'Request length required.')
+        const upload = ['/api/analyze', '/api/transcribe'].includes(url.pathname)
+        if (size > (upload ? 3200000 : 24000)) throw new Problem(413, 'Request too large.')
+        if (
+          !upload &&
+          req.method !== 'DELETE' &&
+          req.headers.get('content-type')?.split(';')[0].trim().toLowerCase() !== 'application/json'
+        )
+          throw new Problem(415, 'Expected a JSON request.')
       }
       const { db } = await store.database()
       const id = url.pathname.replace(/\/$/, '').split('/').pop()!
@@ -184,16 +197,11 @@ async function* exportRows(db: Db, userId: string) {
   yield encoder.encode(
     '{"settings":' + JSON.stringify(await store.settings(db, userId)) + ',"discoveries":[',
   )
-  const cursor = db
-    .collection('discoveries')
-    .find({ userId }, { projection: { userId: 0, _id: 0 } })
-    .batchSize(30)
+  const cursor = store.exportDiscoveries(db, userId)
   let comma = ''
   try {
     for await (const row of cursor) {
-      yield encoder.encode(
-        comma + JSON.stringify({ ...row, messages: await store.history(db, userId, row.id) }),
-      )
+      yield encoder.encode(comma + JSON.stringify(row))
       comma = ','
     }
   } finally {

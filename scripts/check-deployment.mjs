@@ -1,5 +1,13 @@
-// Runs before the Vercel production build. No network calls or credential values in logs.
+// Check public settings on every build. Never include credential values in logs.
 const env = process.env
+const privateKeys = ['OPENAI_API_KEY', 'CLERK_SECRET_KEY', 'MONGODB_URI', 'TERRADEX_ALLOWED_USER_IDS']
+for (const [name, value] of Object.entries(env)) {
+  if (!value || !name.startsWith('NEXT_PUBLIC_')) continue
+  if (privateKeys.some((key) => name === 'NEXT_PUBLIC_' + key || value === env[key])) {
+    console.error('Remove ' + name + ' from the browser environment. It contains a private setting.')
+    process.exitCode = 1
+  }
+}
 if (env.VERCEL_ENV === 'production' || process.argv.includes('--production')) {
   const problems = []
   const authenticated = env.TERRADEX_ACCESS === 'authenticated'
@@ -37,19 +45,12 @@ if (env.VERCEL_ENV === 'production' || process.argv.includes('--production')) {
   }
   if (env.MONGODB_URI && !/^mongodb(?:\+srv)?:\/\//.test(env.MONGODB_URI))
     problems.push('MONGODB_URI must be a MongoDB connection string.')
-  for (const key of [
-    'OPENAI_API_KEY',
-    'CLERK_SECRET_KEY',
-    'MONGODB_URI',
-    'TERRADEX_ALLOWED_USER_IDS',
-  ]) {
-    if (env['NEXT_PUBLIC_' + key])
-      problems.push('Remove NEXT_PUBLIC_' + key + ' from the browser environment.')
-  }
   if (problems.length) {
     console.error('TerraDex production settings need attention. See docs/deployment.md.')
     for (const problem of problems) console.error('- ' + problem)
     process.exitCode = 1
+  } else if (process.exitCode) {
+    console.error('Correct the public settings before deploying.')
   } else if (host) {
     console.log('Clerk development keys configured for the specified Vercel hostname.')
   } else console.log('Production environment format checked. Verify account access after deployment.')

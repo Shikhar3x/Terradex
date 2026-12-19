@@ -63,3 +63,23 @@ Select **Deploy**. Under **Settings → Domains**, connect the domain configured
 4. On a phone, test camera switching, microphone access, optional location and PWA installation. Deny a permission and confirm that upload or text input remains available.
 
 Upload requests are bounded to 3.2 MB including multipart framing. The app streams JSON exports and sets a 120-second route maximum. Check [Vercel function limits](https://vercel.com/docs/functions/limitations) for your plan. A [code rollback](https://vercel.com/docs/instant-rollback) does not undo database changes.
+
+## Update an existing deployment
+
+With Vercel connected to the GitHub repository and `main` selected as the production branch, push changes from the repository root. Start on `main` with a clean working tree and pull before editing.
+
+```sh
+git switch main
+git pull --ff-only
+# Edit the project, then run the checks.
+npm run verify
+git status --short
+git add -p
+git diff --cached
+git commit -m "Describe the change"
+git push origin main
+```
+
+Stage new files individually with `git add path/to/file`. Check the staged diff for private data before committing. Keep credentials in Vercel and ignored local environment files.
+
+Vercel builds the pushed commit automatically. In **Deployments**, confirm the commit matches GitHub, the environment is **Production** and the status is **Ready**. The same domain will serve the new build. GitHub checks run independently, so run verification locally before pushing. Changes made only in Vercel’s environment settings take effect on the next deployment.
