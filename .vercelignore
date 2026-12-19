@@ -1,0 +1,15 @@
+.env*
+.vercel
+.next
+node_modules
+public/voice
+test-results
+playwright-report
+coverage
+*.tsbuildinfo
+next-env.d.ts
+*.log
+*.zip
+.codex
+.agents
+.npmrc

@@ -1,0 +1,42 @@
+// Runs before the Vercel production build. No network calls or credential values in logs.
+const env = process.env
+if (env.VERCEL_ENV === 'production' || process.argv.includes('--production')) {
+  const problems = []
+  for (const key of [
+    'OPENAI_API_KEY',
+    'MONGODB_URI',
+    'NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY',
+    'CLERK_SECRET_KEY',
+    'TERRADEX_ALLOWED_USER_IDS',
+  ]) {
+    if (!env[key]?.trim()) problems.push(key + ' is missing.')
+  }
+  if (
+    env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY &&
+    !env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY.startsWith('pk_live_')
+  )
+    problems.push('Use the production Clerk publishable key.')
+  if (env.CLERK_SECRET_KEY && !env.CLERK_SECRET_KEY.startsWith('sk_live_'))
+    problems.push('Use the matching production Clerk secret key.')
+  if (
+    env.TERRADEX_ALLOWED_USER_IDS &&
+    !env.TERRADEX_ALLOWED_USER_IDS.split(',').some((id) => /^user_\w+$/.test(id.trim()))
+  )
+    problems.push('Add an approved production Clerk user ID to TERRADEX_ALLOWED_USER_IDS.')
+  if (env.MONGODB_URI && !/^mongodb(?:\+srv)?:\/\//.test(env.MONGODB_URI))
+    problems.push('MONGODB_URI must be a MongoDB connection string.')
+  for (const key of [
+    'OPENAI_API_KEY',
+    'CLERK_SECRET_KEY',
+    'MONGODB_URI',
+    'TERRADEX_ALLOWED_USER_IDS',
+  ]) {
+    if (env['NEXT_PUBLIC_' + key])
+      problems.push('Remove NEXT_PUBLIC_' + key + ' from the browser environment.')
+  }
+  if (problems.length) {
+    console.error('TerraDex production settings need attention. See DEPLOYMENT.md.')
+    for (const problem of problems) console.error('- ' + problem)
+    process.exitCode = 1
+  } else console.log('Production environment format checked. Verify account access after deployment.')
+}
