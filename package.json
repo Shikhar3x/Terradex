@@ -1,6 +1,13 @@
 {
   "name": "terradex",
   "version": "1.0.0",
+  "description": "A camera-first field guide for identifying objects, exploring how they work and keeping a personal collection.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Shikhar3x/Terradex.git"
+  },
+  "bugs": "https://github.com/Shikhar3x/Terradex/issues",
   "private": true,
   "scripts": {
     "predev": "node scripts/voice-assets.mjs",

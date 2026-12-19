@@ -13,3 +13,5 @@ next-env.d.ts
 .codex
 .agents
 .npmrc
+.local-assets
+AGENTS.md

@@ -35,7 +35,7 @@ if (env.VERCEL_ENV === 'production' || process.argv.includes('--production')) {
       problems.push('Remove NEXT_PUBLIC_' + key + ' from the browser environment.')
   }
   if (problems.length) {
-    console.error('TerraDex production settings need attention. See DEPLOYMENT.md.')
+    console.error('TerraDex production settings need attention. See docs/deployment.md.')
     for (const problem of problems) console.error('- ' + problem)
     process.exitCode = 1
   } else console.log('Production environment format checked. Verify account access after deployment.')

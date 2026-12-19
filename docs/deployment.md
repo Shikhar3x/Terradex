@@ -1,0 +1,50 @@
+# Deploy TerraDex from GitHub to Vercel
+
+[README](../README.md) · [Setup and privacy](setup.md) · [Vercel Git integration](https://vercel.com/docs/git/vercel-for-github)
+
+TerraDex deploys as one Next.js application. A public source repository and a private collection can coexist. Each deployment needs its own service configuration.
+
+## 1. Import the repository
+
+[Fork TerraDex](https://github.com/Shikhar3x/Terradex/fork) if you do not own the repository you want to deploy. In [Vercel New Project](https://vercel.com/new), connect GitHub and select **Import** next to your repository.
+
+Use the repository root and the Next.js preset. [vercel.json](../vercel.json) sets the install command to `npm ci --include=dev` and the build command to `npm run build`. Use Node.js 24, automatic output settings and Vercel’s default system variables. The build generates the browser voice assets.
+
+## 2. Prepare production accounts
+
+- **Clerk** requires a domain you own for its [production instance](https://clerk.com/docs/guides/development/deployment/production). Configure email and Google authentication, complete Clerk’s DNS steps, and use the exact OAuth callback URL shown by Clerk. Create the first approved user in the production dashboard and copy its user ID.
+- **MongoDB Atlas** needs a transaction-capable cluster. Use a scoped database user and configure network access for the deployed functions. The address used by a development machine does not cover deployment traffic. Prefer [static egress](https://vercel.com/docs/networking/static-ips) where available or another restricted setup. Choose a function region near the database.
+- **OpenAI** needs project billing and access to the configured vision and transcription models. Set a spending alert before granting anyone else access.
+
+> [!IMPORTANT]
+> Clerk development and production users have distinct IDs, even for the same email. Moving to a production instance does not automatically transfer saved discoveries. Export existing records before a switch and retain the original database and account. JSON exports exclude photos.
+
+## 3. Configure environment variables
+
+Use the [environment template](../.env.example) and the [variable reference](setup.md#enable-identification-and-storage). Set the following in Vercel’s **Environment Variables** panel for **Production**.
+
+| Variable | Production setting |
+| --- | --- |
+| `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` | Production key beginning with `pk_live_` |
+| `CLERK_SECRET_KEY` | Matching secret beginning with `sk_live_` |
+| `TERRADEX_ALLOWED_USER_IDS` | Comma-separated production user IDs |
+| `MONGODB_URI` | Atlas connection string with credentials |
+| `MONGODB_DB_NAME` | Target database, default `terradex` |
+| `OPENAI_API_KEY` | Server-side project key |
+| `OPENAI_MODEL` | Account-supported vision model, default `gpt-6.2-sol` |
+| `OPENAI_TRANSCRIPTION_MODEL` | Account-supported transcription model, default `gpt-transcribe` |
+
+Keep production secrets out of Git, build logs and pull request previews. Use separate test services for Preview. Review changes from forks before authorizing a build that can access any private value.
+
+When `VERCEL_ENV=production`, the prebuild script checks required values, rejects development Clerk keys, and checks for private settings exposed with a public prefix. The check validates configuration format only. To run it locally, provide values through the shell or an ignored `.env.production.local` file and run `npm run check:production`.
+
+## 4. Deploy and verify
+
+Select **Deploy**. Under **Settings → Domains**, connect the domain configured in Clerk. Finish DNS verification and wait for HTTPS. Changes to environment variables require a redeploy. By default, pushes to the production branch trigger new deployments.
+
+1. In a signed-out browser, open `/collection` and confirm the sign-in redirect. A request to `/api/stats` should return HTTP 401.
+2. Sign in with an approved account. Confirm that `/api/health` returns `ok: true`. Verify that an unapproved account cannot open the collection.
+3. Submit a non-sensitive test photo. Verify narration, a follow-up question, and a note after reloading. Remove only the test entry.
+4. On a phone, test camera switching, microphone access, optional location and PWA installation. Deny a permission and confirm that upload or text input remains available.
+
+Upload requests are bounded to 3.2 MB including multipart framing. The app streams JSON exports and sets a 120-second route maximum. Check [Vercel function limits](https://vercel.com/docs/functions/limitations) for your plan. A [code rollback](https://vercel.com/docs/instant-rollback) does not undo database changes.

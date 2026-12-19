@@ -12,3 +12,7 @@ next-env.d.ts
 *.log
 *.zip
 .npmrc
+.local-assets/
+/AGENTS.md
+.DS_Store
+Thumbs.db
