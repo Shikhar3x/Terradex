@@ -11,18 +11,26 @@ if (env.VERCEL_ENV === 'production' || process.argv.includes('--production')) {
   ]) {
     if (!env[key]?.trim()) problems.push(key + ' is missing.')
   }
-  if (
-    env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY &&
-    !env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY.startsWith('pk_live_')
-  )
-    problems.push('Use the production Clerk publishable key.')
-  if (env.CLERK_SECRET_KEY && !env.CLERK_SECRET_KEY.startsWith('sk_live_'))
-    problems.push('Use the matching production Clerk secret key.')
-  if (
-    env.TERRADEX_ALLOWED_USER_IDS &&
-    !env.TERRADEX_ALLOWED_USER_IDS.split(',').some((id) => /^user_\w+$/.test(id.trim()))
-  )
-    problems.push('Add an approved production Clerk user ID to TERRADEX_ALLOWED_USER_IDS.')
+  const host = env.TERRADEX_PERSONAL_HOST
+  const ids = (env.TERRADEX_ALLOWED_USER_IDS || '').split(',').map((id) => id.trim())
+  if (!ids.every((id) => /^user_\w+$/.test(id)))
+    problems.push('Use valid Clerk user IDs in TERRADEX_ALLOWED_USER_IDS.')
+  if (host) {
+    // An explicit, single-account opt-in for personal testing on a Vercel domain.
+    if (!/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.vercel\.app$/.test(host))
+      problems.push('TERRADEX_PERSONAL_HOST must be one exact project hostname ending in .vercel.app.')
+    if (ids.length !== 1) problems.push('Personal testing requires exactly one approved Clerk user.')
+    if (
+      !env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY?.startsWith('pk_test_') ||
+      !env.CLERK_SECRET_KEY?.startsWith('sk_test_')
+    )
+      problems.push('Use matching Clerk development keys for personal testing.')
+  } else {
+    if (!env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY?.startsWith('pk_live_'))
+      problems.push('Use the production Clerk publishable key.')
+    if (!env.CLERK_SECRET_KEY?.startsWith('sk_live_'))
+      problems.push('Use the matching production Clerk secret key.')
+  }
   if (env.MONGODB_URI && !/^mongodb(?:\+srv)?:\/\//.test(env.MONGODB_URI))
     problems.push('MONGODB_URI must be a MongoDB connection string.')
   for (const key of [
@@ -38,5 +46,7 @@ if (env.VERCEL_ENV === 'production' || process.argv.includes('--production')) {
     console.error('TerraDex production settings need attention. See docs/deployment.md.')
     for (const problem of problems) console.error('- ' + problem)
     process.exitCode = 1
+  } else if (host) {
+    console.log('Personal testing with Clerk development keys and one approved account.')
   } else console.log('Production environment format checked. Verify account access after deployment.')
 }

@@ -10,7 +10,21 @@ TerraDex deploys as one Next.js application. A public source repository and a pr
 
 Use the repository root and the Next.js preset. [vercel.json](../vercel.json) sets the install command to `npm ci --include=dev` and the build command to `npm run build`. Use Node.js 24, automatic output settings and Vercel’s default system variables. The build generates the browser voice assets.
 
-## 2. Prepare production accounts
+## 2. Choose a Clerk setup
+
+Vercel's Production environment serves the main project address. Clerk's Development and Production instances have separate users. Choose one setup before configuring Vercel.
+
+### Personal testing with one existing development account
+
+For a private field guide under test, use your existing Clerk development instance and database. Set these variables in Vercel **only for the Production environment**.
+
+- Set `TERRADEX_PERSONAL_HOST` to the project's exact hostname, such as `my-guide.vercel.app`, without a protocol or path. Assign that domain to Production in Vercel, with `main` as the production branch.
+- Use the matching `pk_test_` and `sk_test_` Clerk keys. Set `TERRADEX_ALLOWED_USER_IDS` to exactly one approved user ID from that instance.
+- Keep the database and OpenAI settings from the table below. Leave the personal host unset for Preview and local development.
+
+The sign-in page is public. Private pages and APIs still require the approved account. Clerk checks the session origin against the configured HTTPS address. [Clerk development instances](https://clerk.com/docs/guides/development/managing-environments) have reduced security and are unsuitable for production workloads. Avoid sensitive data. For a public service, remove `TERRADEX_PERSONAL_HOST` and use the live setup below.
+
+### Live service
 
 - **Clerk** requires a domain you own for its [production instance](https://clerk.com/docs/guides/development/deployment/production). Configure email and Google authentication, complete Clerk’s DNS steps, and use the exact OAuth callback URL shown by Clerk. Create the first approved user in the production dashboard and copy its user ID.
 - **MongoDB Atlas** needs a transaction-capable cluster. Use a scoped database user and configure network access for the deployed functions. The address used by a development machine does not cover deployment traffic. Prefer [static egress](https://vercel.com/docs/networking/static-ips) where available or another restricted setup. Choose a function region near the database.
@@ -36,7 +50,7 @@ Use the [environment template](../.env.example) and the [variable reference](set
 
 Keep production secrets out of Git, build logs and pull request previews. Use separate test services for Preview. Review changes from forks before authorizing a build that can access any private value.
 
-When `VERCEL_ENV=production`, the prebuild script checks required values, rejects development Clerk keys, and checks for private settings exposed with a public prefix. The check validates configuration format only. To run it locally, provide values through the shell or an ignored `.env.production.local` file and run `npm run check:production`.
+When `VERCEL_ENV=production`, the prebuild script checks required values, requires live Clerk keys by default, and checks for private settings exposed with a public prefix. The check validates configuration format only. To run it locally, provide values through the shell or an ignored `.env.production.local` file and run `npm run check:production`.
 
 ## 4. Deploy and verify
 
